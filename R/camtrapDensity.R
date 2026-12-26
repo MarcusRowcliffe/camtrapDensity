@@ -1021,8 +1021,11 @@ fit_detmodel <- function(formula,
   # esw prediction
   if(length(covars)==0)
     newdata <- data.frame(x=0) else{
+      # predict.ds rebuilds the design matrix from the fitted data and newdata.
+      # A factor level can lose all of its observations to truncation.
+      mod$data <- droplevels(mod$data)
       if(is.null(newdata)){
-        newdata <- dat %>% dplyr::select(dplyr::all_of(covars)) %>%
+        newdata <- mod$data %>% dplyr::select(dplyr::all_of(covars)) %>%
           lapply(function(x)
             if(is.numeric(x)) mean(x, na.rm=T) else sort(unique(x)))  %>%
           expand.grid()
