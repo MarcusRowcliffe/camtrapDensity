@@ -1154,8 +1154,10 @@ get_trap_rate <- function(traprate_data, strata=NULL, reps=999, seed = 42){
   sampled_traprate <- function(){
     i <- if(is.null(strata))
       sample(1:nrow(traprate_data), replace=TRUE) else
-        unlist(sapply(strata$stratumID, function(stratum){
-          sample(which(traprate_data$stratumID==stratum), replace=TRUE)
+        unlist(lapply(strata$stratumID, function(stratum){
+          rows <- which(traprate_data$stratumID==stratum)
+          # sample(rows) treats a single row number as a range starting at 1.
+          rows[sample.int(length(rows), replace=TRUE)]
         }))
     traprate(traprate_data[i, ])
   }
